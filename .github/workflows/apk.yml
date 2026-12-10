@@ -3,7 +3,7 @@ name: Compilar APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['web/**', '.github/workflows/pages.yml']
+    paths-ignore: ['web/**', 'escritorio/**', '.github/workflows/pages.yml', '.github/workflows/escritorio.yml']
   workflow_dispatch:
 
 permissions:

@@ -324,3 +324,27 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;margin-top:clamp(72p
 .mas span{color:var(--muted);font-size:15px}
 @media (max-width:960px){.mas{grid-template-columns:1fr}}
 main > section:first-child{padding-top:clamp(40px,5vw,72px)}
+
+/* ----- Página de funciones ----- */
+.intro-funciones{padding-bottom:24px}
+.indice{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:860px;margin:0 auto}
+.indice a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.indice a:hover{border-color:var(--green-2);color:var(--green-2)}
+main section[id]{scroll-margin-top:84px}
+.funcion .phone{width:min(290px,78%)}
+@media (max-width:960px){.funcion .phone{width:min(260px,72%)}}
+#ordenador .split{align-items:start;margin-top:8px}
+#ordenador .split .checks{margin:0}
+
+/* ----- Instalación en el ordenador ----- */
+.pc-opciones{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+.pc-op{position:relative;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:18px;padding:30px;background:#fff}
+.pc-op.recomendada{border-color:var(--green-2);box-shadow:0 0 0 1px var(--green-2)}
+.pc-tag{position:absolute;top:-12px;left:24px;background:var(--green);color:#fff;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px}
+.pc-op h3{font-size:1.3rem;margin:0}
+.pc-op > p{color:var(--muted);margin:0}
+.pc-pasos{margin:4px 0 6px;padding-left:22px;display:grid;gap:8px}
+.pc-pasos li{color:var(--ink)}
+.pc-op .btn{align-self:flex-start;margin-top:auto}
+.pc-mini{font-size:.92rem;color:var(--muted);margin:0}
+@media (max-width:860px){.pc-opciones{grid-template-columns:1fr}.pc-op{padding:24px}}

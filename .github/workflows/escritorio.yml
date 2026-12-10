@@ -1,0 +1,49 @@
+name: Compilar programa de Windows
+
+# Genera el instalador de FincApunte para Windows y lo deja en la publicación «escritorio»
+# (marcada como versión previa para que la última versión del APK siga siendo la principal).
+on:
+  push:
+    branches: [main]
+    paths: ['escritorio/**', '.github/workflows/escritorio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: escritorio/package-lock.json
+
+      - name: Instalar dependencias (versiones fijadas en package-lock.json)
+        run: npm ci
+
+      - name: Poner número de versión
+        shell: bash
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+
+      - name: Generar el instalador
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Publicar en GitHub
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTAS="Instalador de FincApunte para Windows · versión 1.0.${{ github.run_number }} · $(date +%d/%m/%Y). El programa abre la app web, así que las mejoras llegan sin reinstalar."
+          gh release view escritorio >/dev/null 2>&1 || gh release create escritorio --prerelease --title "FincApunte para Windows" --notes "$NOTAS"
+          gh release upload escritorio dist/FincApunte-Instalador.exe --clobber
+          gh release edit escritorio --prerelease --notes "$NOTAS"

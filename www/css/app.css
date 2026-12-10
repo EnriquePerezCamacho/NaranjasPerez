@@ -245,8 +245,10 @@ nav button[aria-pressed="true"] svg{color:var(--orange)}
 .mver{padding:8px 16px 10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line)}
 .viewer{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.94);display:grid;place-items:center;
   padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(56px + env(safe-area-inset-bottom,0px))}
-.viewer #viewerStage{width:100%;height:100%;display:grid;place-items:center;min-height:0}
-.viewer img,.viewer video{max-width:100%;max-height:100%;border-radius:8px;display:block}
+/* El escenario tiene un alto fijo para que la foto entera quepa en pantalla (antes una foto vertical salía a su tamaño real) */
+.viewer #viewerStage{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));
+  left:12px;right:12px;display:flex;align-items:center;justify-content:center;min-height:0}
+.viewer img,.viewer video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;display:block}
 .viewer{touch-action:none;overflow:hidden}
 .viewer #vImg{transform-origin:center center;user-select:none;-webkit-user-select:none;will-change:transform}
 .viewer.zoomed #vImg{border-radius:0}
@@ -349,3 +351,20 @@ nav button[aria-pressed="true"] svg{color:var(--orange)}
 .prod input,.prod select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
 .prod-add{justify-self:start}
 .prod-txt{display:grid;gap:2px}
+
+/* ---------- Instalar en el ordenador (navegador) ---------- */
+.js-instalar[hidden]{display:none !important}
+.menu .minst{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--leaf)}
+.menu .minst svg{width:18px;height:18px;flex:none}
+.inst-capa{position:fixed;inset:0;z-index:3000;background:rgba(10,16,12,.6);display:grid;place-items:center;padding:20px}
+.inst-capa[hidden]{display:none}
+.inst-caja{background:var(--panel);color:var(--ink);border-radius:18px;padding:28px;max-width:430px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.inst-caja img{border-radius:14px}
+.inst-caja h2{font-size:1.3rem;margin:14px 0 8px}
+.inst-caja p{color:var(--muted);margin:0 0 20px}
+.inst-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.inst-btns .btn{min-width:130px}
+.inst-btns [hidden]{display:none}
+.inst-nota{margin:18px 0 0 !important;font-size:.95rem;color:var(--ink) !important}
+.inst-nota b svg{width:18px;height:18px;vertical-align:-4px}
+.inst-nota a{color:var(--leaf);font-weight:700}

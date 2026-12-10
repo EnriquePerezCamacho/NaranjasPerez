@@ -102,3 +102,46 @@ body.pc .cards > .empty{grid-column:1 / -1;padding:64px 10px}
 body.pc .bienv-web{position:absolute;top:28px;left:36px}
 body.pc .pc-web{margin-top:14px;text-decoration:none;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.78);font-size:.98rem}
 body.pc .pc-web:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ---------- Menú lateral plegable ---------- */
+.pc-plegar{display:none}
+body.pc .pc-brand{position:relative}
+body.pc .pc-plegar{display:grid;place-items:center;margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.7);cursor:pointer}
+body.pc .pc-plegar:hover{background:rgba(255,255,255,.1);color:#fff}
+body.pc .pc-plegar svg{width:18px;height:18px;transition:transform .15s ease}
+body.pc{transition:grid-template-columns .18s ease}
+body.pc.nav-cerrado{grid-template-columns:72px minmax(0,1fr)}
+body.pc.nav-cerrado nav{padding:18px 10px 16px}
+body.pc.nav-cerrado .pc-brand{flex-direction:column;gap:14px;padding:2px 0 16px;font-size:0}
+body.pc.nav-cerrado .pc-plegar{margin:0}
+body.pc.nav-cerrado .pc-plegar svg{transform:rotate(180deg)}
+body.pc.nav-cerrado nav > button,body.pc.nav-cerrado .pc-link{justify-content:center;font-size:0;gap:0;padding:11px 0}
+body.pc.nav-cerrado .pc-sec{font-size:0;padding:10px 0 4px;margin:0 8px;border-top:1px solid rgba(255,255,255,.12)}
+body.pc.nav-cerrado .pc-pie{display:none}
+
+/* ---------- Visor de fotos en el ordenador ---------- */
+.pc-vzoom{display:none}
+body.pc .pc-vzoom{display:flex;gap:8px;position:absolute;right:24px;bottom:18px}
+body.pc .pc-vzoom[hidden]{display:none}
+body.pc .pc-vzoom .vbtn{position:static;width:44px;height:44px;font-size:22px;cursor:pointer}
+body.pc .pc-vzoom .vbtn:hover{background:rgba(255,255,255,.24)}
+body.pc .pc-vzoom .vbtn:disabled{opacity:.35;cursor:default}
+body.pc .pc-vzoom .vbtn svg{width:20px;height:20px}
+body.pc .viewer .vbtn{cursor:pointer}
+body.pc .viewer #vImg{cursor:zoom-in}
+body.pc .viewer.zoomed #vImg{cursor:grab}
+body.pc .viewer.zoomed #vImg:active{cursor:grabbing}
+
+/* ---------- Lista de incidencias plegable (para ver el mapa entero) ---------- */
+.pc-lista-btn{display:none}
+body.pc.split .pc-lista-btn{display:flex;align-items:center;gap:6px;position:absolute;top:50%;left:440px;transform:translateY(-50%);z-index:3;
+  height:56px;padding:0 6px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--panel);color:var(--ink);
+  font:600 .82rem var(--font);cursor:pointer;box-shadow:2px 0 8px rgba(0,0,0,.18)}
+body.pc.split .pc-lista-btn:hover{background:var(--bg)}
+body.pc.split .pc-lista-btn svg{width:18px;height:18px;transition:transform .15s ease}
+body.pc.split .pc-lista-btn span{display:none}
+body.pc.split.lista-oculta #listView{display:none}
+body.pc.split.lista-oculta #map{left:0}
+body.pc.split.lista-oculta .pc-lista-btn{left:0;padding:0 10px 0 8px}
+body.pc.split.lista-oculta .pc-lista-btn span{display:inline}
+body.pc.split.lista-oculta .pc-lista-btn svg{transform:rotate(180deg)}

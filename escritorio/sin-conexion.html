@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>FincApunte · Sin conexión</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#1c3d2b;color:#fff;font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+  main{max-width:440px;padding:32px;text-align:center}
+  img{width:88px;height:88px}
+  h1{font-size:1.6rem;margin:18px 0 8px}
+  p{color:#d8e2db;margin:0 0 26px}
+  button{font:600 16px "Segoe UI",system-ui,sans-serif;background:#e46a17;color:#fff;border:0;border-radius:10px;padding:13px 26px;cursor:pointer}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icono.png" alt="">
+  <h1>No hay conexión a internet</h1>
+  <p>La primera vez que abres FincApunte en este ordenador necesita internet para cargarse. Después ya funciona también sin conexión.</p>
+  <button type="button" id="reintentar">Volver a intentarlo</button>
+</main>
+<script>
+  document.getElementById('reintentar').addEventListener('click', () => { location.href = 'https://fincapunte.netlify.app/app/'; });
+  window.addEventListener('online', () => { location.href = 'https://fincapunte.netlify.app/app/'; });
+</script>
+</body>
+</html>

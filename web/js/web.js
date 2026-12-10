@@ -15,7 +15,12 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
   try {
     const r = await fetch(`https://api.github.com/repos/${CONFIG.repo}/releases?per_page=100`, { headers: { Accept: "application/vnd.github+json" } });
     if (!r.ok) return;
-    const rel = (await r.json()).filter(x => !x.draft);
+    const todas = (await r.json()).filter(x => !x.draft);
+    // El programa para Windows va en su propia publicación («escritorio»): no cuenta como versión del APK
+    const exe = todas.find(x => x.tag_name === "escritorio");
+    const nExe = exe ? exe.assets.filter(a => a.name.endsWith(".exe")).reduce((s, a) => s + a.download_count, 0) : 0;
+    document.querySelectorAll(".js-exe-n").forEach(e => { if (nExe) { e.textContent = nExe.toLocaleString("es-ES") + (nExe === 1 ? " descarga. " : " descargas. "); e.hidden = false; } });
+    const rel = todas.filter(x => x.tag_name !== "escritorio");
     let resumen = {};
     try { resumen = await (await fetch("cambios.json")).json(); } catch (_) {}
     const cambioDe = x => resumen[x.tag_name] || ((x.body || "").match(/^Cambios:\s*(.+)$/m) || [])[1] || "";
@@ -55,7 +60,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 /* Enlaces antiguos a secciones de la portada (#instalar, #contacto…) llevan a su página nueva */
 (() => {
-  const nuevas = { ordenador: "funciones.html#ordenador", funciones: "funciones.html#funciones", probar: "precio.html#probar",
+  const nuevas = { ordenador: "funciones.html#ordenador", funciones: "funciones.html", probar: "precio.html#probar",
     precio: "precio.html", instalar: "instalar.html", preguntas: "preguntas.html", contacto: "contacto.html" };
   const h = location.hash.slice(1);
   if (document.body.dataset.pagina === "inicio" && nuevas[h]) location.replace(nuevas[h]);

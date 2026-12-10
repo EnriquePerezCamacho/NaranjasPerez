@@ -16,6 +16,18 @@
   /* ---------- Menú lateral: marca, accesos de la finca y atajos ---------- */
   const nav = $('nav');
   nav.insertAdjacentHTML('afterbegin', '<div class="pc-brand"><img src="icon-192.png" alt="" width="30" height="30">FincApunte</div>');
+  /* Botón para plegar el menú y dejar más sitio al mapa; se recuerda para la próxima vez */
+  $('.pc-brand').insertAdjacentHTML('beforeend', '<button type="button" class="pc-plegar" id="pcPlegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>');
+  const plegar = cerrado => {
+    document.body.classList.toggle('nav-cerrado', cerrado);
+    const b = $('#pcPlegar'), txt = cerrado ? 'Abrir el menú' : 'Cerrar el menú';
+    b.title = txt; b.setAttribute('aria-label', txt); b.setAttribute('aria-expanded', String(!cerrado));
+    try { cerrado ? localStorage.setItem('menuCerrado', '1') : localStorage.removeItem('menuCerrado'); } catch (e) {}
+    setTimeout(() => map.invalidateSize(), 220);
+  };
+  $('#pcPlegar').onclick = e => { e.stopPropagation(); plegar(!document.body.classList.contains('nav-cerrado')); };
+  let menuCerrado = false; try { menuCerrado = localStorage.getItem('menuCerrado') === '1'; } catch (e) {}
+  plegar(menuCerrado);
   const ICO = {
     mEquipo: '<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.3 5.2"/>',
     mHist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -37,7 +49,8 @@
   new MutationObserver(copiarOcultos).observe($('#menu'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   copiarOcultos();
   nav.insertAdjacentHTML('beforeend', `<a class="pc-link pc-web" href="${WEB}">${flecha}Volver a la web</a>`);
-  nav.insertAdjacentHTML('beforeend', `<div class="pc-pie"><span><kbd>/</kbd>Buscar incidencia</span><span><kbd>N</kbd>Nueva incidencia</span><span><kbd>Esc</kbd>Cerrar ventana</span></div>`);
+  $$('nav > button, nav .pc-link').forEach(b => { if (!b.title) b.title = b.textContent.trim(); });
+  nav.insertAdjacentHTML('beforeend', `<div class="pc-pie"><span><kbd>/</kbd>Buscar incidencia</span><span><kbd>N</kbd>Nueva incidencia</span><span><kbd>L</kbd>Ocultar o mostrar la lista</span><span><kbd>Esc</kbd>Cerrar ventana</span><span><kbd>+</kbd><kbd>−</kbd>Acercar o alejar una foto</span></div>`);
 
   /* ---------- Resumen encima de la lista ---------- */
   const stats = document.createElement('div'); stats.className = 'pc-stats';
@@ -49,6 +62,19 @@
     stats.innerHTML = caja('todas', 'Total') + caja('pendiente', 'Pendientes') + caja('revisar', 'Para revisar', 'rv') + caja('resuelta', 'Resueltas', 'ok');
   }
   stats.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEstadoFiltro(b.dataset.v); });
+
+  /* ---------- Lista plegable: botón en el borde para ver el mapa entero; se recuerda ---------- */
+  $('#map').insertAdjacentHTML('afterend', '<button type="button" class="pc-lista-btn" id="pcLista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Lista</span></button>');
+  const ocultarLista = oculta => {
+    document.body.classList.toggle('lista-oculta', oculta);
+    const b = $('#pcLista'), txt = oculta ? 'Mostrar la lista de incidencias (L)' : 'Ocultar la lista y ver el mapa entero (L)';
+    b.title = txt; b.setAttribute('aria-label', txt); b.setAttribute('aria-expanded', String(!oculta));
+    try { oculta ? localStorage.setItem('listaOculta', '1') : localStorage.removeItem('listaOculta'); } catch (e) {}
+    setTimeout(() => map.invalidateSize(), 60);
+  };
+  $('#pcLista').onclick = e => { e.stopPropagation(); ocultarLista(!document.body.classList.contains('lista-oculta')); };
+  let listaOculta = false; try { listaOculta = localStorage.getItem('listaOculta') === '1'; } catch (e) {}
+  ocultarLista(listaOculta);
 
   /* ---------- Lista y mapa a la vez ---------- */
   const vistaMovil = vista;
@@ -87,6 +113,47 @@
     return [...visibles()].sort(orden).map(i => i.id);
   }
 
+  /* ---------- Visor de fotos: botones para acercar y alejar, rueda hacia el ratón y teclado ---------- */
+  const ICZ = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  $('#viewer').insertAdjacentHTML('beforeend', `<div class="pc-vzoom" id="pcVZoom" hidden>
+    <button type="button" class="vbtn" data-z="out" title="Alejar (−)" aria-label="Alejar">${ICZ('<path d="M6 12h12"/>')}</button>
+    <button type="button" class="vbtn" data-z="fit" title="Ver la foto entera (0)" aria-label="Ver la foto entera">${ICZ('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>
+    <button type="button" class="vbtn" data-z="in" title="Acercar (+)" aria-label="Acercar">${ICZ('<path d="M6 12h12M12 6v12"/>')}</button></div>`);
+  // Acerca o aleja manteniendo quieto el punto (mx, my) de la pantalla; sin punto, el centro de la foto
+  const zoomA = (s, mx, my) => {
+    const im = zoom.img; if (!im) return;
+    s = Math.max(1, Math.min(6, s));
+    if (mx != null) {
+      const r = im.getBoundingClientRect(), cx = r.left + r.width / 2 - zoom.x, cy = r.top + r.height / 2 - zoom.y;
+      zoom.x = mx - cx - (s / zoom.s) * (mx - cx - zoom.x); zoom.y = my - cy - (s / zoom.s) * (my - cy - zoom.y);
+    } else { zoom.x *= s / zoom.s; zoom.y *= s / zoom.s; }
+    zoom.s = s; aplicarZoom();
+  };
+  $('#pcVZoom').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    const z = b.dataset.z; zoomA(z === 'fit' ? 1 : zoom.s * (z === 'in' ? 1.5 : 1 / 1.5));
+  });
+  $('#viewer').addEventListener('wheel', e => {
+    if (!esPC() || !zoom.img) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    zoomA(zoom.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
+  }, { capture: true, passive: false });
+  const aplicarZoomMovil = aplicarZoom;
+  aplicarZoom = () => {
+    aplicarZoomMovil();
+    const caja = $('#pcVZoom'); if (!caja) return;
+    caja.hidden = !esPC() || !zoom.img;
+    caja.querySelector('[data-z="out"]').disabled = caja.querySelector('[data-z="fit"]').disabled = zoom.s <= 1;
+    caja.querySelector('[data-z="in"]').disabled = zoom.s >= 6;
+  };
+  const hint = $('#vZoomHint'), hintMovil = hint.textContent;
+  document.addEventListener('keydown', e => {
+    if (!esPC() || $('#viewer').hidden || !zoom.img || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomA(zoom.s * 1.5); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomA(zoom.s / 1.5); }
+    else if (e.key === '0') { e.preventDefault(); zoomA(1); }
+  });
+
   /* ---------- Pantalla de entrada ---------- */
   $('#bvSub').insertAdjacentHTML('afterend', `<ul class="pc-ventajas">
     <li><span><b>Mapa y lista a la vez</b>Todas las incidencias de la finca a un lado y su sitio exacto en el mapa al otro.</span></li>
@@ -100,7 +167,8 @@
     const escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
     const abierto = $$('.sheet').some(s => !s.hidden) || !$('#bienv').hidden || !$('#viewer').hidden;
     if (escribiendo || abierto) return;
-    if (e.key === '/') { e.preventDefault(); vista('mapa'); $('#q').focus(); }
+    if (e.key === '/') { e.preventDefault(); vista('mapa'); if (document.body.classList.contains('lista-oculta')) ocultarLista(false); $('#q').focus(); }
+    else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); if (vistaActual === 'mapa') ocultarLista(!document.body.classList.contains('lista-oculta')); }
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); $('#btnNew').click(); }
   });
 
@@ -121,6 +189,7 @@
     lblNueva.textContent = on ? 'Nueva incidencia' : txtMovil;
     $('#btnNew').onclick = on ? nuevaPC : nuevaMovil;
     if (on) textoLocal(); else bvLocal.textContent = bvLocal.textContent.replace('ordenador', 'móvil');
+    hint.textContent = on ? 'Rueda del ratón o doble clic para acercar · arrastra para moverte' : hintMovil;
     if (!on) { document.body.classList.remove('split'); vistaMovil(vistaActual); }
     else vista(vistaActual === 'lista' ? 'mapa' : vistaActual);
   }
